@@ -7,13 +7,29 @@ WordPress site for Lotus Invest Group and its projects, starting with Lotus Livi
 | `wp-content/themes/lotus-invest` | The design |
 | `wp-content/plugins/lotus-projects` | Projects, apartments, company settings, starting content |
 | `deploy/setup-server.sh` | Creates the test WordPress on an Ubuntu + Apache server |
+| `deploy/update.sh` | Pulls from GitHub and updates the site |
 | `build.sh` | Makes the ZIP files for upload |
 
-## Install
-1. `./build.sh`
-2. WordPress admin → Plugins → Add New → Upload `lotus-projects-plugin.zip` → Activate.
-3. Appearance → Themes → Add New → Upload `lotus-invest-theme.zip` → Activate.
-4. Lotus Settings → **Import Lotus Living** (once).
+## First install on the server
+As root, on an Ubuntu + Apache server. The repository is private, so the server gets its own read-only key.
+
+```bash
+mkdir -p /root/.ssh && ssh-keygen -t ed25519 -f /root/.ssh/lotus_deploy -N "" && cat /root/.ssh/lotus_deploy.pub
+```
+Add the printed line in GitHub → this repository → Settings → Deploy keys (leave write access off). Then:
+
+```bash
+git clone -c core.sshCommand="ssh -i /root/.ssh/lotus_deploy -o IdentitiesOnly=yes" git@github.com:Etnikl/lotusinvestgroup.git /opt/lotus
+bash /opt/lotus/deploy/setup-server.sh
+```
+
+## Updating the site after a code change
+```bash
+bash /opt/lotus/deploy/update.sh
+```
+This updates the theme and plugin only. Projects, apartments and uploads stay as they are.
+
+`build.sh` makes ZIP files, for installing by upload on other hosting.
 
 ## Everyday editing
 - **Add or edit a project:** Projects → Add project. Set the title, featured image and the fields below, then Publish. "Order" sets its position.

@@ -5,10 +5,12 @@ set -euo pipefail
 
 DOMAIN="${DOMAIN:-lotus.fragmentgroup.co}"
 DIR="/var/www/lotus"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DB="lotus_wp"
 CONF="/etc/apache2/sites-available/$DOMAIN.conf"
 
 [ "$(id -u)" = 0 ] || { echo "Run this as root."; exit 1; }
+[ -d "$REPO/wp-content/themes/lotus-invest" ] || { echo "Run this from a copy of the GitHub repository."; exit 1; }
 [ ! -e "$DIR" ] || { echo "$DIR already exists. Stopping so nothing is overwritten."; exit 1; }
 [ ! -e "$CONF" ] || { echo "$CONF already exists. Stopping."; exit 1; }
 
@@ -66,6 +68,12 @@ php_value max_execution_time 600
 php_value memory_limit 256M
 </IfModule>
 HT
+# Theme, plugin and starting content from this repository.
+cp -r "$REPO/wp-content/plugins/lotus-projects" "$DIR/wp-content/plugins/"
+cp -r "$REPO/wp-content/themes/lotus-invest" "$DIR/wp-content/themes/"
+"$WP" --allow-root --path="$DIR" plugin activate lotus-projects
+"$WP" --allow-root --path="$DIR" theme activate lotus-invest
+"$WP" --allow-root --path="$DIR" eval 'require_once WP_PLUGIN_DIR . "/lotus-projects/inc/import.php"; $r = lp_import(); if (is_wp_error($r)) { echo $r->get_error_message(), PHP_EOL; exit(1); } echo "Lotus Living imported.", PHP_EOL;'
 chown -R www-data:www-data "$DIR"
 
 cat > "$CONF" <<APACHE
