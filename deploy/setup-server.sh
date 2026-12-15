@@ -47,6 +47,8 @@ mkdir -p "$DIR"
 "$WP" --allow-root --path="$DIR" core install --url="http://$DOMAIN" --title="Lotus Invest Group" \
   --admin_user="$ADMIN" --admin_password="$PASS" --admin_email="$EMAIL" --skip-email
 "$WP" --allow-root --path="$DIR" option update blog_public 0   # test site: keep it out of search engines
+# Remove the default sample content WordPress creates (Hello world, Sample Page, draft Privacy Policy).
+"$WP" --allow-root --path="$DIR" post delete $("$WP" --allow-root --path="$DIR" post list --post_type=post,page --format=ids) --force || true
 "$WP" --allow-root --path="$DIR" rewrite structure '/%postname%/'
 
 cat > "$DIR/.htaccess" <<'HT'
