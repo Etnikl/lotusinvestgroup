@@ -51,3 +51,13 @@ The form works on the website only (no WhatsApp hand-off). It saves every enquir
 
 ## Phone numbers
 Lotus Settings → Phone numbers: add as many as needed, each with an optional label (Sales, Office...). They all show in the contact section. WhatsApp uses only the one number in the separate WhatsApp field.
+
+## Hidden login
+The login page is at `/lotus-hyrje` instead of `/wp-login.php`. `/wp-login.php` and `/wp-admin` show a "not found" page to anyone who is not logged in. XML-RPC, the public user list and author pages (which reveal usernames) are switched off. Change the address, or turn the hiding off, in `wp-config.php`:
+
+```php
+define('LP_LOGIN_SLUG', 'my-private-address');   // your own address
+define('LP_LOGIN_SLUG', false);                  // hiding off
+```
+If you are ever locked out, add the `false` line through the server console and the normal login works again.
+This hides the door; it does not replace strong passwords. Use a long unique password for every admin account.

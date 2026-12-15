@@ -18,6 +18,7 @@ require LP_DIR . 'inc/schema.php';
 require LP_DIR . 'inc/data.php';
 require LP_DIR . 'inc/post-types.php';
 require LP_DIR . 'inc/mail.php';
+require LP_DIR . 'inc/security.php';
 if (is_admin()) {
     require LP_DIR . 'inc/fields.php';
     require LP_DIR . 'inc/admin.php';
