@@ -11,7 +11,7 @@ WordPress site for Lotus Invest Group and its projects, starting with Lotus Livi
 | `build.sh` | Makes the ZIP files for upload |
 
 ## First install on the server
-As root, on an Ubuntu + Apache server. The repository is private, so the server gets its own read-only key.
+As root. On a brand-new empty Ubuntu 24.04 server, run `bash /opt/lotus/deploy/provision-ubuntu.sh` first (after the clone step below); it installs Apache, MySQL, PHP, HTTPS tools, firewall and swap. On a server that already runs WordPress, skip it. The repository is private, so the server gets its own read-only key.
 
 ```bash
 mkdir -p /root/.ssh && ssh-keygen -t ed25519 -f /root/.ssh/lotus_deploy -N "" && cat /root/.ssh/lotus_deploy.pub
