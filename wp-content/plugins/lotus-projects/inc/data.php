@@ -45,3 +45,10 @@ function lp_flats($project_id) {
         ];
     }, $posts);
 }
+
+/** Phone numbers as [['num' =>, 'label' =>, 'label_en' =>], ...]; understands the older single "phone" setting. */
+function lp_phones() {
+    $rows = lp_setting('phones', []);
+    if (!$rows && lp_setting('phone')) $rows = [['num' => lp_setting('phone'), 'label' => '', 'label_en' => '']];
+    return array_values(array_filter($rows, function ($r) { return !empty($r['num']); }));
+}

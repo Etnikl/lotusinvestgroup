@@ -74,8 +74,10 @@ function lp_flat_schema() {
 function lp_settings_schema() {
     return [
         'Contact' => [
-            'phone'    => ['text', 'Phone, as shown'],
-            'whatsapp' => ['text', 'WhatsApp number with country code, digits only (38345777400)'],
+            'phones'   => ['list', 'Phone numbers shown on the website (add as many as needed)', 'fields' => [
+                'num' => ['text', 'Number, as shown'], 'label' => ['text', 'Label (optional, for example Sales)', 'bi' => true],
+            ]],
+            'whatsapp' => ['text', 'The ONE number used for WhatsApp, with country code, digits only (38345777400)'],
             'email'    => ['text', 'Email'],
             'office'   => ['text', 'Office', 'bi' => true],
         ],
@@ -100,6 +102,10 @@ function lp_settings_schema() {
             'smtp_user' => ['text', 'SMTP username'],
             'smtp_pass' => ['password', 'SMTP password (leave empty to keep the saved one)'],
             'smtp_from' => ['text', 'Sender address (usually the same as the username)'],
+        ],
+        'Spam protection' => [
+            'ts_site'   => ['text', 'Cloudflare Turnstile site key (optional, free: dash.cloudflare.com → Turnstile)'],
+            'ts_secret' => ['password', 'Cloudflare Turnstile secret key (leave empty to keep the saved one)'],
         ],
         'Footer' => [
             'credit' => ['textarea', 'Credit line', 'bi' => true],

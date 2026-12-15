@@ -136,7 +136,7 @@ function lp_import() {
         $bi(['title' => ['Zhvillim', 'Development'], 'text' => ['Hapësira moderne banimi për një të ardhme më të mirë.', 'Modern living spaces for a better tomorrow.']]),
     ];
     update_option('lp_settings', [
-        'phone' => '+383 45 777 400', 'whatsapp' => '38345777400', 'email' => 'lotusinvest.ks@gmail.com',
+        'phones' => [['num' => '+383 45 777 400', 'label' => '', 'label_en' => '']], 'whatsapp' => '38345777400', 'email' => 'lotusinvest.ks@gmail.com',
         'home_hero' => (string) $img('hero.jpg'), 'home_stats' => $stats, 'services' => $services,
     ] + $bi([
         'office' => ['Podujevë, Kosovë', 'Podujevë, Kosovo'],

@@ -105,7 +105,7 @@ add_action('admin_post_lp_settings', function () {
     check_admin_referer('lp_settings');
     $old = get_option('lp_settings', []);
     $new = lp_clean(lp_flatten(lp_settings_schema()), wp_unslash($_POST['lp'] ?? []));
-    if (($new['smtp_pass'] ?? '') === '') $new['smtp_pass'] = $old['smtp_pass'] ?? '';
+    foreach (['smtp_pass', 'ts_secret'] as $k) if (($new[$k] ?? '') === '') $new[$k] = $old[$k] ?? '';
     update_option('lp_settings', $new);
     wp_safe_redirect(admin_url('admin.php?page=lp-settings&updated=1'));
     exit;

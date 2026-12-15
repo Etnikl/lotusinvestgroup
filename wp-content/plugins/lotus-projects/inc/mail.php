@@ -37,11 +37,35 @@ add_action('rest_api_init', function () {
     ]);
 });
 
+/** Signed timestamp printed into the page; a form must come back with a valid, 3 seconds to 24 hours old token. */
+function lp_form_token() {
+    $t = time();
+    return $t . '.' . hash_hmac('sha256', (string) $t, wp_salt('auth'));
+}
+function lp_token_ok($tok) {
+    $p = explode('.', (string) $tok);
+    if (count($p) !== 2 || !ctype_digit($p[0])) return false;
+    $age = time() - (int) $p[0];
+    return hash_equals(hash_hmac('sha256', $p[0], wp_salt('auth')), $p[1]) && $age >= 3 && $age <= DAY_IN_SECONDS;
+}
+function lp_turnstile_ok($response) {
+    $secret = lp_setting('ts_secret');
+    if (!lp_setting('ts_site') || !$secret) return true;
+    if ((string) $response === '') return false;
+    $res = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', ['timeout' => 10, 'body' => [
+        'secret' => $secret, 'response' => $response, 'remoteip' => $_SERVER['REMOTE_ADDR'] ?? '',
+    ]]);
+    if (is_wp_error($res)) return true; // do not lose a real customer if Cloudflare is unreachable
+    $j = json_decode(wp_remote_retrieve_body($res), true);
+    return !empty($j['success']);
+}
+
 function lp_handle_inquiry(WP_REST_Request $r) {
     $fail = function ($code, $status = 400) { return new WP_REST_Response(['ok' => false, 'error' => $code], $status); };
 
     // Bots fill the hidden field or submit instantly.
-    if ((string) $r['website'] !== '' || (time() - (int) $r['ts']) < 3) return new WP_REST_Response(['ok' => true]);
+    if ((string) $r['website'] !== '' || !lp_token_ok($r['tok'])) return new WP_REST_Response(['ok' => true]);
+    if (!lp_turnstile_ok($r['cf'])) return $fail('captcha');
 
     $name = sanitize_text_field((string) $r['name']);
     $phone = sanitize_text_field((string) $r['phone']);
@@ -52,6 +76,11 @@ function lp_handle_inquiry(WP_REST_Request $r) {
     if ($name === '' || $phone === '') return $fail('missing');
     if ((string) $r['email'] !== '' && !$email) return $fail('email');
     if (strlen($msg) > 3000) return $fail('long');
+    // Links in the message are a spam sign; real customers rarely send them. Pretend it worked.
+    if (preg_match_all('#https?://|www\\.#i', $name . ' ' . $msg) > 1) return new WP_REST_Response(['ok' => true]);
+    $hash = 'lp_dup_' . md5($name . $phone . $msg);
+    if (get_transient($hash)) return new WP_REST_Response(['ok' => true]);
+    set_transient($hash, 1, 10 * MINUTE_IN_SECONDS);
 
     $key = 'lp_rate_' . md5(($_SERVER['REMOTE_ADDR'] ?? '') . wp_salt());
     $n = (int) get_transient($key);

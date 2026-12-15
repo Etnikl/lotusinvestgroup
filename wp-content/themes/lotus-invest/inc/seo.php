@@ -57,7 +57,7 @@ add_action('wp_head', function () {
         '@type' => 'Organization', '@id' => home_url('/#org'), 'name' => 'Lotus Invest Group', 'url' => home_url('/'),
         'logo' => get_theme_file_uri('assets/icon-512.png'),
     ];
-    if ($ph = lp_setting('phone')) $org['telephone'] = $ph;
+    if ($ph = lp_phones()) $org['telephone'] = array_column($ph, 'num');
     if ($em = lp_setting('email')) $org['email'] = $em;
     if ($of = lp_setting('office')) $org['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $of, 'addressCountry' => 'XK'];
     $graph = [$org];

@@ -10,12 +10,14 @@
 <?php
 $pid = is_singular('lotus_project') ? get_queried_object_id() : 0;
 $data = [
+    'tok' => lp_form_token(),
     'rest' => esc_url_raw(rest_url('lotus/v1/inquiry')),
     'wa' => preg_replace('/\D/', '', lp_setting('whatsapp')),
     'project' => $pid ? get_the_title($pid) : '',
     'flats' => $pid ? lp_flats($pid) : [],
 ];
 echo '<script>window.LOTUS=' . wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';
+if (lp_setting('ts_site')) echo '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>';
 wp_footer();
 ?>
 </body>

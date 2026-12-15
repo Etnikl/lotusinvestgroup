@@ -256,3 +256,4 @@ header .logo b{font-size:1.25rem;font-weight:800;color:var(--green);white-space:
 .card.sold img{opacity:.45;filter:grayscale(1)}
 .page-body{padding-top:170px}.page-body h1{margin-bottom:24px}
 
+.ct dd .ph{display:block}.ct dd .ph small{opacity:.75;font-size:.85em}
