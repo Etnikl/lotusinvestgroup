@@ -98,11 +98,18 @@ function lp_handle_inquiry(WP_REST_Request $r) {
         'meta_input' => ['lp_phone' => $phone, 'lp_email' => $email, 'lp_project' => $project, 'lp_apt' => $apt]]);
 
     $to = lp_setting('mail_to') ?: lp_setting('email');
-    if (!is_email($to)) return $fail('config', 500);
     $headers = ['Content-Type: text/plain; charset=UTF-8'];
     if ($email) $headers[] = 'Reply-To: ' . $name . ' <' . $email . '>';
-    $sent = wp_mail($to, 'New enquiry' . ($project ? ' – ' . $project : '') . ' – ' . $name, $body, $headers);
-    return $sent ? new WP_REST_Response(['ok' => true]) : $fail('send', 500);
+    $err = '';
+    add_action('wp_mail_failed', function ($e) use (&$err) { $err = $e->get_error_message(); });
+    $sent = is_email($to) && wp_mail($to, 'New enquiry' . ($project ? ' – ' . $project : '') . ' – ' . $name, $body, $headers);
+    if ($sent) {
+        delete_option('lp_mail_error');
+    } else {
+        // The enquiry is already saved, so the visitor is told it worked; the admin is warned that email is not working.
+        update_option('lp_mail_error', ['time' => time(), 'msg' => $err ?: 'The server could not send the email. Set up SMTP in Lotus Settings.'], false);
+    }
+    return new WP_REST_Response(['ok' => true]);
 }
 
 /* Settings page: a test email, so the client's SMTP can be checked straight away. */
@@ -125,6 +132,7 @@ add_action('admin_post_lp_mail_test', function () {
     add_action('wp_mail_failed', function ($e) { set_transient('lp_mail_error', $e->get_error_message(), 300); });
     $to = lp_setting('mail_to') ?: lp_setting('email');
     $ok = is_email($to) && wp_mail($to, 'Lotus website: test email', "This is a test message from the Lotus Invest Group website.\nIf you can read it, enquiries will arrive here.");
+    if ($ok) delete_option('lp_mail_error');
     wp_safe_redirect(admin_url('admin.php?page=lp-settings&mail=' . ($ok ? 'ok' : 'fail')));
     exit;
 });
@@ -184,3 +192,11 @@ add_filter('handle_bulk_actions-edit-lotus_inquiry', function ($url, $action, $i
     if ($action === 'lp_mark_read') foreach ($ids as $id) if (current_user_can('edit_post', $id)) update_post_meta($id, 'lp_read', time());
     return $url;
 }, 10, 3);
+
+/* Warn in the admin when the last email could not be sent. */
+add_action('admin_notices', function () {
+    $e = get_option('lp_mail_error');
+    if (!$e || !current_user_can('manage_options')) return;
+    echo '<div class="notice notice-warning"><p><strong>Enquiry emails are not being delivered.</strong> Enquiries are still saved under Enquiries. Last error: '
+        . esc_html($e['msg']) . '. Fix it in <a href="' . esc_url(admin_url('admin.php?page=lp-settings')) . '">Lotus Settings → Contact form email</a> and press “Send test email”.</p></div>';
+});
