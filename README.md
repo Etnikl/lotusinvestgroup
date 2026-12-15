@@ -45,3 +45,6 @@ The contact form opens WhatsApp with the message filled in; nothing is stored on
 
 ## SEO
 The theme prints the favicon, page titles, meta description, canonical link, social sharing tags and structured data (Organization, and Residence on project pages) from the texts entered in the admin. WordPress creates the sitemap at `/wp-sitemap.xml`. For a public site, allow search engines in Settings → Reading and submit that sitemap in Google Search Console.
+
+## Contact form email
+The form saves every enquiry (Projects → Enquiries) and emails it. Set the recipient and the SMTP account in **Lotus Settings → Contact form email**, save, then press **Send test email**. Keeping the SMTP password out of the database is also possible: add `define('LP_SMTP_PASS', '...');` (and `LP_SMTP_HOST`, `LP_SMTP_PORT`, `LP_SMTP_SEC`, `LP_SMTP_USER`, `LP_SMTP_FROM`) to `wp-config.php`; these override the admin fields. If sending fails, the visitor is offered WhatsApp instead. Spam is filtered with a hidden field, a minimum fill time and a limit of 5 messages per hour per visitor.

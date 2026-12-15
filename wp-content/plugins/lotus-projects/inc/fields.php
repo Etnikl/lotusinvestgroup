@@ -30,6 +30,9 @@ function lp_render_field($name, $def, $value, $value_en = '') {
         case 'number':
             echo '<input type="number" step="any" min="0" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="' . esc_attr($value) . '">';
             break;
+        case 'password':
+            echo '<input type="password" autocomplete="new-password" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="" placeholder="' . ($value ? '•••••••• (saved)' : '') . '">';
+            break;
         case 'check':
             echo '<input type="checkbox" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="1"' . checked($value, '1', false) . '>';
             break;
@@ -106,6 +109,7 @@ function lp_clean($fields, $in) {
                 case 'textarea': $out[$k] = sanitize_textarea_field($v); break;
                 case 'number':   $out[$k] = is_numeric(str_replace(',', '.', $v)) ? (string) (0 + str_replace(',', '.', $v)) : ''; break;
                 case 'check':    $out[$k] = $v ? '1' : ''; break;
+                case 'password': $out[$k] = trim($v); break;
                 case 'select':   $out[$k] = array_key_exists($v, $def['options']) ? $v : ''; break;
                 case 'project':  $out[$k] = (string) absint($v); break;
                 case 'image':

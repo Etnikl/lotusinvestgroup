@@ -92,6 +92,15 @@ function lp_settings_schema() {
                 'title' => ['text', 'Title', 'bi' => true], 'text' => ['textarea', 'Text', 'bi' => true],
             ]],
         ],
+        'Contact form email' => [
+            'mail_to'   => ['text', 'Send enquiries to (email; leave empty to use the email above)'],
+            'smtp_host' => ['text', 'SMTP server (for example mail.example.com)'],
+            'smtp_port' => ['number', 'SMTP port (587 for TLS, 465 for SSL)'],
+            'smtp_sec'  => ['select', 'Encryption', 'options' => ['tls' => 'TLS (STARTTLS)', 'ssl' => 'SSL', '' => 'None']],
+            'smtp_user' => ['text', 'SMTP username'],
+            'smtp_pass' => ['password', 'SMTP password (leave empty to keep the saved one)'],
+            'smtp_from' => ['text', 'Sender address (usually the same as the username)'],
+        ],
         'Footer' => [
             'credit' => ['textarea', 'Credit line', 'bi' => true],
         ],

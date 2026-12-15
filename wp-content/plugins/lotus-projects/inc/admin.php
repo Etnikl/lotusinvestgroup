@@ -95,6 +95,7 @@ function lp_settings_page() {
     }
     submit_button('Save settings');
     echo '</form>';
+    lp_mail_test_box();
     lp_import_box();
     echo '</div>';
 }
@@ -102,7 +103,10 @@ function lp_settings_page() {
 add_action('admin_post_lp_settings', function () {
     if (!current_user_can('manage_options')) wp_die('Not allowed.');
     check_admin_referer('lp_settings');
-    update_option('lp_settings', lp_clean(lp_flatten(lp_settings_schema()), wp_unslash($_POST['lp'] ?? [])));
+    $old = get_option('lp_settings', []);
+    $new = lp_clean(lp_flatten(lp_settings_schema()), wp_unslash($_POST['lp'] ?? []));
+    if (($new['smtp_pass'] ?? '') === '') $new['smtp_pass'] = $old['smtp_pass'] ?? '';
+    update_option('lp_settings', $new);
     wp_safe_redirect(admin_url('admin.php?page=lp-settings&updated=1'));
     exit;
 });

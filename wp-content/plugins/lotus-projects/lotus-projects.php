@@ -17,6 +17,7 @@ define('LP_URL', plugin_dir_url(__FILE__));
 require LP_DIR . 'inc/schema.php';
 require LP_DIR . 'inc/data.php';
 require LP_DIR . 'inc/post-types.php';
+require LP_DIR . 'inc/mail.php';
 if (is_admin()) {
     require LP_DIR . 'inc/fields.php';
     require LP_DIR . 'inc/admin.php';
