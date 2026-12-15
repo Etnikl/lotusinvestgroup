@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 
 require get_theme_file_path('inc/icons.php');
 require get_theme_file_path('inc/template.php');
+require get_theme_file_path('inc/seo.php');
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');

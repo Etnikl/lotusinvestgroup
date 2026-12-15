@@ -42,3 +42,6 @@ This updates the theme and plugin only. Projects, apartments and uploads stay as
 - Allow search engines: Settings → Reading (the setup script turns indexing off).
 
 The contact form opens WhatsApp with the message filled in; nothing is stored on the server.
+
+## SEO
+The theme prints the favicon, page titles, meta description, canonical link, social sharing tags and structured data (Organization, and Residence on project pages) from the texts entered in the admin. WordPress creates the sitemap at `/wp-sitemap.xml`. For a public site, allow search engines in Settings → Reading and submit that sitemap in Google Search Console.
