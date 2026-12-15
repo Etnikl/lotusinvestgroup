@@ -19,7 +19,6 @@
       <input type="text" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0">
       <div><button class="btn" type="submit"><span data-en="Send request">Dërgo kërkesën</span><i aria-hidden="true">→</i></button></div>
       <p id="sent" role="status"></p>
-      <a class="btn" id="send" target="_blank" rel="noopener" hidden><span data-en="Send on WhatsApp instead">Dërgoje në WhatsApp</span><i aria-hidden="true">→</i></a>
     </form>
   </div>
 </section>

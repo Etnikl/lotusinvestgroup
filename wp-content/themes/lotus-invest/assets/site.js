@@ -55,16 +55,14 @@ $('#nav').onclick=()=>{$('#nav').classList.remove('open');$('#menu').setAttribut
 let sending=false;
 on('#form','submit',e=>{e.preventDefault();if(sending)return;
 const o=$('#apt').value?$('#apt').selectedOptions[0].text:'';
-const txt=[t('Përshëndetje, jam ','Hello, I am ')+$('#name').value,t('Telefoni: ','Phone: ')+$('#phone').value,o&&t('Banesa: ','Apartment: ')+o+(L.project?' ('+L.project+')':''),$('#msg').value].filter(Boolean).join('\n');
-$('#send').href=link(txt);
 const btn=$('#form button[type=submit]');sending=true;btn.disabled=true;$('#sent').textContent=t('Po dërgohet…','Sending…');
 fetch(L.rest,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:$('#name').value,phone:$('#phone').value,email:$('#email').value,apartment:o,message:$('#msg').value,project:L.project,website:$('#website').value,tok:L.tok,cf:(document.querySelector('[name=cf-turnstile-response]')||{}).value||''})})
 .then(r=>r.json().catch(()=>({ok:false})).then(j=>({ok:r.ok&&j.ok,err:j.error})))
 .catch(()=>({ok:false}))
 .then(res=>{sending=false;btn.disabled=false;
- if(res.ok){$('#sent').textContent=t('Faleminderit! Kërkesa u dërgua. Do t’ju kontaktojmë së shpejti.','Thank you! Your request was sent. We will contact you soon.');$('#form').reset();$('#send').hidden=true;if(window.turnstile)try{turnstile.reset()}catch(e){}}
- else{$('#sent').textContent=res.err==='email'?t('Email-i nuk duket i saktë.','That email address does not look right.'):res.err==='captcha'?t('Konfirmoni që nuk jeni robot dhe provoni përsëri.','Please confirm you are not a robot and try again.'):t('Nuk u dërgua. Provoni përsëri ose dërgojeni në WhatsApp.','It was not sent. Try again, or send it on WhatsApp.');$('#send').hidden=false}})});
-on('#form','input',()=>{if(!sending){$('#send').hidden=true;$('#sent').textContent=''}});
+ if(res.ok){$('#sent').textContent=t('Faleminderit! Kërkesa u dërgua. Do t’ju kontaktojmë së shpejti.','Thank you! Your request was sent. We will contact you soon.');$('#form').reset();if(window.turnstile)try{turnstile.reset()}catch(e){}}
+ else{$('#sent').textContent=res.err==='email'?t('Email-i nuk duket i saktë.','That email address does not look right.'):res.err==='captcha'?t('Konfirmoni që nuk jeni robot dhe provoni përsëri.','Please confirm you are not a robot and try again.'):t('Nuk u dërgua. Provoni përsëri ose na telefononi.','It was not sent. Please try again or call us.')}})});
+on('#form','input',()=>{if(!sending)$('#sent').textContent=''});
 let s='sq';try{s=localStorage.getItem('ll-lang')||'sq'}catch(e){}
 setLang(s==='en'?'en':'sq');
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
